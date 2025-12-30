@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试AI API代理</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .error {
+            color: #ff0000;
+        }
+    </style>
+</head>
+<body>
+    <h1>测试AI API代理</h1>
+    
+    <div class="test-section">
+        <h2>测试1: 通过前端代理调用AI API</h2>
+        <button onclick="testProxyApi()">发起请求</button>
+        <div id="proxyResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试2: 直接调用AI API</h2>
+        <button onclick="testDirectApi()">发起请求</button>
+        <div id="directResult" class="result"></div>
+    </div>
+
+    <script>
+        function testProxyApi() {
+            const resultDiv = document.getElementById('proxyResult');
+            resultDiv.innerHTML = '正在请求...';
+            
+            // 通过前端代理调用AI API
+            axios.post('http://localhost:3009/ai-api/chat/completions', {
+                model: 'glm-4',
+                messages: [
+                    { role: 'system', content: '你好' },
+                    { role: 'user', content: '如何创建社团？' }
+                ]
+            }, {
+                headers: {
+                    'Authorization': 'Bearer 5bb2b7bf1d244892b419fab66f67232d.tqUAW3SoAUJzqtc7'
+                },
+                timeout: 30000
+            })
+            .then(response => {
+                resultDiv.innerHTML = `成功！\n状态码: ${response.status}\n响应数据: ${JSON.stringify(response.data, null, 2)}`;
+            })
+            .catch(error => {
+                resultDiv.innerHTML = `失败！\n错误: ${error.message}\n响应数据: ${error.response ? JSON.stringify(error.response.data, null, 2) : '无响应数据'}`;
+                resultDiv.className = 'result error';
+            });
+        }
+        
+        function testDirectApi() {
+            const resultDiv = document.getElementById('directResult');
+            resultDiv.innerHTML = '正在请求...';
+            
+            // 直接调用AI API
+            axios.post('https://api.zhipuai.cn/v1/chat/completions', {
+                model: 'glm-4',
+                messages: [
+                    { role: 'system', content: '你好' },
+                    { role: 'user', content: '如何创建社团？' }
+                ]
+            }, {
+                headers: {
+                    'Authorization': 'Bearer 5bb2b7bf1d244892b419fab66f67232d.tqUAW3SoAUJzqtc7'
+                },
+                timeout: 30000
+            })
+            .then(response => {
+                resultDiv.innerHTML = `成功！\n状态码: ${response.status}\n响应数据: ${JSON.stringify(response.data, null, 2)}`;
+            })
+            .catch(error => {
+                resultDiv.innerHTML = `失败！\n错误: ${error.message}\n响应数据: ${error.response ? JSON.stringify(error.response.data, null, 2) : '无响应数据'}`;
+                resultDiv.className = 'result error';
+            });
+        }
+    </script>
+</body>
+</html>

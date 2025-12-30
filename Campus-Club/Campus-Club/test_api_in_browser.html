@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI API 测试页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .container { border: 1px solid #ddd; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; background-color: #4CAF50; color: white; border: none; border-radius: 4px; }
+        button:hover { background-color: #45a049; }
+        pre { background-color: #f5f5f5; padding: 15px; border-radius: 4px; overflow-x: auto; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <h1>AI API 测试页面</h1>
+    
+    <div class="container">
+        <h2>1. 测试直接连接智谱AI API</h2>
+        <button onclick="testDirectApi()">测试直接连接</button>
+        <div id="directResult"></div>
+    </div>
+    
+    <div class="container">
+        <h2>2. 测试通过本地代理连接 (端口3009)</h2>
+        <button onclick="testProxyApi()">测试代理连接</button>
+        <div id="proxyResult"></div>
+    </div>
+    
+    <div class="container">
+        <h2>3. 测试通过API.js中的ask方法 (端口3009)</h2>
+        <input type="text" id="question" placeholder="输入问题，例如：如何创建社团？" style="padding: 8px; width: 300px; margin-right: 10px;">
+        <button onclick="testApiJsAsk()">发送请求</button>
+        <div id="askResult"></div>
+    </div>
+
+    <script>
+        // 测试直接连接智谱AI API
+        async function testDirectApi() {
+            const resultDiv = document.getElementById('directResult');
+            resultDiv.innerHTML = '<p>正在测试直接连接...</p>';
+            
+            try {
+                const response = await axios.post('https://api.zhipuai.cn/v1/chat/completions', {
+                    model: 'glm-4',
+                    messages: [
+                        { role: 'system', content: '你是一个智能校园社团管理助手' },
+                        { role: 'user', content: '如何创建社团？' }
+                    ]
+                }, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer 5bb2b7bf1d244892b419fab66f67232d.tqUAW3SoAUJzqtc7'
+                    },
+                    timeout: 30000
+                });
+                
+                resultDiv.innerHTML = `
+                    <p class="success">✅ 直接API连接成功！</p>
+                    <p><strong>响应状态:</strong> ${response.status}</p>
+                    <p><strong>回答内容:</strong></p>
+                    <pre>${response.data.choices[0].message.content}</pre>
+                `;
+            } catch (error) {
+                let errorMsg = '<p class="error">❌ 直接API连接失败</p>';
+                errorMsg += `<p><strong>错误信息:</strong> ${error.message}</p>`;
+                
+                if (error.response) {
+                    errorMsg += `<p><strong>响应状态:</strong> ${error.response.status}</p>`;
+                    errorMsg += `<p><strong>错误数据:</strong></p>`;
+                    errorMsg += `<pre>${JSON.stringify(error.response.data, null, 2)}</pre>`;
+                }
+                
+                resultDiv.innerHTML = errorMsg;
+            }
+        }
+        
+        // 测试通过本地代理连接
+        async function testProxyApi() {
+            const resultDiv = document.getElementById('proxyResult');
+            resultDiv.innerHTML = '<p>正在测试代理连接...</p>';
+            
+            try {
+                const response = await axios.post('http://localhost:3009/ai-api/chat/completions', {
+                    model: 'glm-4',
+                    messages: [
+                        { role: 'system', content: '你是一个智能校园社团管理助手' },
+                        { role: 'user', content: '如何创建社团？' }
+                    ]
+                }, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer 5bb2b7bf1d244892b419fab66f67232d.tqUAW3SoAUJzqtc7'
+                    },
+                    timeout: 30000
+                });
+                
+                resultDiv.innerHTML = `
+                    <p class="success">✅ 代理API连接成功！</p>
+                    <p><strong>响应状态:</strong> ${response.status}</p>
+                    <p><strong>回答内容:</strong></p>
+                    <pre>${response.data.choices[0].message.content}</pre>
+                `;
+            } catch (error) {
+                let errorMsg = '<p class="error">❌ 代理API连接失败</p>';
+                errorMsg += `<p><strong>错误信息:</strong> ${error.message}</p>`;
+                
+                if (error.response) {
+                    errorMsg += `<p><strong>响应状态:</strong> ${error.response.status}</p>`;
+                    errorMsg += `<p><strong>错误数据:</strong></p>`;
+                    errorMsg += `<pre>${JSON.stringify(error.response.data, null, 2)}</pre>`;
+                }
+                
+                resultDiv.innerHTML = errorMsg;
+            }
+        }
+        
+        // 测试通过API.js中的ask方法
+        async function testApiJsAsk() {
+            const question = document.getElementById('question').value || '如何创建社团？';
+            const resultDiv = document.getElementById('askResult');
+            resultDiv.innerHTML = '<p>正在发送请求...</p>';
+            
+            try {
+                // 直接调用AI.ask方法的实现
+                const response = await axios.post('http://localhost:3009/ai-api/chat/completions', {
+                    model: 'glm-4',
+                    temperature: 0.7,
+                    max_tokens: 1000,
+                    messages: [
+                        {
+                            role: 'system',
+                            content: '你是一个智能校园社团管理助手，回答要准确、简洁、友好。'
+                        },
+                        {
+                            role: 'user',
+                            content: question
+                        }
+                    ]
+                }, {
+                    headers: {
+                        'Authorization': 'Bearer 5bb2b7bf1d244892b419fab66f67232d.tqUAW3SoAUJzqtc7',
+                        'Content-Type': 'application/json'
+                    },
+                    timeout: 30000
+                });
+                
+                resultDiv.innerHTML = `
+                    <p class="success">✅ 请求成功！</p>
+                    <p><strong>问题:</strong> ${question}</p>
+                    <p><strong>回答:</strong></p>
+                    <pre>${response.data.choices[0].message.content}</pre>
+                `;
+            } catch (error) {
+                let errorMsg = '<p class="error">❌ 请求失败</p>';
+                errorMsg += `<p><strong>错误信息:</strong> ${error.message}</p>`;
+                
+                if (error.response) {
+                    errorMsg += `<p><strong>响应状态:</strong> ${error.response.status}</p>`;
+                    errorMsg += `<p><strong>响应头:</strong> ${JSON.stringify(error.response.headers, null, 2)}</p>`;
+                    errorMsg += `<p><strong>错误数据:</strong></p>`;
+                    errorMsg += `<pre>${JSON.stringify(error.response.data, null, 2)}</pre>`;
+                } else if (error.request) {
+                    errorMsg += `<p><strong>请求对象:</strong> ${JSON.stringify(error.request, null, 2)}</p>`;
+                }
+                
+                resultDiv.innerHTML = errorMsg;
+            }
+        }
+        
+        // 页面加载时自动测试代理连接
+        window.onload = function() {
+            // 不自动测试，避免频繁请求
+            // testProxyApi();
+        };
+    </script>
+</body>
+</html>

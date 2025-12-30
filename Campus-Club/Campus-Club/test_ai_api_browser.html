@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI API测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            border: 1px solid #ccc;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI API测试</h1>
+        <p>点击下面的按钮来测试AI API调用：</p>
+        <button onclick="testAIAPI()">测试AI API</button>
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        async function testAIAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '正在测试...';
+            
+            try {
+                const response = await fetch('http://localhost:3000/ai-api/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer 6d67968ef612c5428c1d103f50783058.uLt76QJbW8Z30tP7'
+                    },
+                    body: JSON.stringify({
+                        model: 'glm-4',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: '你是一个智能校园社团管理助手，回答要准确、简洁、友好。'
+                            },
+                            {
+                                role: 'user',
+                                content: '如何创建社团？'
+                            }
+                        ]
+                    }),
+                    timeout: 30000
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+✅ 测试成功！
+响应状态码: ${response.status}
+响应内容:
+${JSON.stringify(data, null, 2)}
+
+AI回答:
+${data.choices[0].message.content}
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+❌ 测试失败！
+响应状态码: ${response.status}
+错误信息:
+${JSON.stringify(data, null, 2)}
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+❌ 测试失败！
+错误信息: ${error.message}
+错误对象: ${JSON.stringify(error)}
+                    `;
+            }
+        }
+    </script>
+</body>
+</html>
